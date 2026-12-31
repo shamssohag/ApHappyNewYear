@@ -521,6 +521,75 @@
       transform: translateX(-50%) translateY(0);
     }
 
+    .save-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 17, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+      backdrop-filter: blur(4px);
+    }
+
+    .save-modal-backdrop.open {
+      display: flex;
+    }
+
+    .save-modal {
+      background: var(--surface);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 400px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .save-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .save-modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .save-modal-img {
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: block;
+      -webkit-touch-callout: default;
+      user-select: auto;
+    }
+
+    .save-modal-tip {
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--crimson-soft);
+      border: 1px solid rgba(181, 18, 38, 0.16);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    .save-modal-actions {
+      display: flex;
+      gap: 8px;
+    }
+
     .sr-only {
       position: absolute;
       width: 1px;
@@ -725,6 +794,33 @@
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="save-modal-backdrop" id="saveModal" role="dialog" aria-modal="true" aria-labelledby="saveModalTitle">
+    <div class="save-modal">
+      <div class="save-modal-head">
+        <span class="save-modal-title" id="saveModalTitle">ফটো কার্ড সেভ করুন</span>
+        <button type="button" class="icon-btn" id="closeSaveModalBtn" aria-label="বন্ধ করুন">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <img id="savePreviewImg" class="save-modal-img" alt="তৈরিকৃত ফটো কার্ড" />
+      <p class="save-modal-tip">আইফোন (Chrome/Safari)-এ গ্যালারিতে সেভ করতে উপরের ছবির ওপর চেপে ধরুন (Long Press) এবং <strong>Save to Photos / Add to Photos</strong> সিলেক্ট করুন।</p>
+      <div class="save-modal-actions">
+        <button type="button" class="btn-primary" id="modalShareBtn" style="padding:11px 14px; font-size:14px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+            <polyline points="16 6 12 2 8 6"></polyline>
+            <line x1="12" y1="2" x2="12" y2="15"></line>
+          </svg>
+          <span>সেভ / শেয়ার করুন</span>
+        </button>
+        <a id="modalDirectDownload" class="btn-secondary" style="text-decoration:none; flex:0 0 auto; min-width:auto; padding:11px 14px;" download="AsiaPost-2027-card.png">ডাউনলোড</a>
+      </div>
+    </div>
+  </div>
 
   <script>
     (function () {
@@ -1245,7 +1341,67 @@
         showToast('টেক্সট স্টাইল ডিফল্ট করা হয়েছে');
       });
 
-      // High-res PNG Download
+      // High-res PNG Download (iPhone Chrome / iOS Safari / Android / Desktop)
+      const saveModal = document.getElementById('saveModal');
+      const savePreviewImg = document.getElementById('savePreviewImg');
+      const closeSaveModalBtn = document.getElementById('closeSaveModalBtn');
+      const modalShareBtn = document.getElementById('modalShareBtn');
+      const modalDirectDownload = document.getElementById('modalDirectDownload');
+
+      let lastExportFile = null;
+      let lastExportFilename = 'AsiaPost-2027-card.png';
+
+      function dataUrlToBlob(dataUrl) {
+        const parts = dataUrl.split(',');
+        const mimeMatch = parts[0].match(/:(.*?);/);
+        const mime = mimeMatch ? mimeMatch[1] : 'image/png';
+        const binStr = atob(parts[1]);
+        const len = binStr.length;
+        const arr = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          arr[i] = binStr.charCodeAt(i);
+        }
+        return new Blob([arr], { type: mime });
+      }
+
+      function isIOSDevice() {
+        return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      }
+
+      function openSaveModal(dataUrl, filename) {
+        savePreviewImg.src = dataUrl;
+        modalDirectDownload.href = dataUrl;
+        modalDirectDownload.download = filename;
+        saveModal.classList.add('open');
+      }
+
+      function closeSaveModal() {
+        saveModal.classList.remove('open');
+      }
+
+      closeSaveModalBtn.addEventListener('click', closeSaveModal);
+      saveModal.addEventListener('click', (e) => {
+        if (e.target === saveModal) closeSaveModal();
+      });
+
+      modalShareBtn.addEventListener('click', () => {
+        if (lastExportFile && navigator.share && navigator.canShare && navigator.canShare({ files: [lastExportFile] })) {
+          navigator.share({
+            files: [lastExportFile],
+            title: 'এশিয়া পোস্ট — নববর্ষ ২০২৭ ফটো কার্ড'
+          }).then(() => {
+            showToast('ফটো কার্ড সেভ/শেয়ার সম্পন্ন হয়েছে');
+          }).catch((err) => {
+            if (!err || err.name !== 'AbortError') {
+              showToast('ছবিটির ওপর চেপে ধরে Save to Photos সিলেক্ট করুন');
+            }
+          });
+        } else {
+          showToast('ছবিটির ওপর চেপে ধরে Save to Photos সিলেক্ট করুন');
+        }
+      });
+
       downloadBtn.addEventListener('click', () => {
         const exportCanvas = document.createElement('canvas');
         exportCanvas.width = CARD_W * EXPORT_SCALE;
@@ -1255,37 +1411,49 @@
 
         const safeName = (state.name || 'card').trim().replace(/[^\u0980-\u09FFa-zA-Z0-9_-]+/g, '_');
         const filename = 'AsiaPost-2027-' + (safeName || 'card') + '.png';
+        const dataUrl = exportCanvas.toDataURL('image/png');
+        const blob = dataUrlToBlob(dataUrl);
+        lastExportFilename = filename;
 
-        if (exportCanvas.toBlob) {
-          exportCanvas.toBlob((blob) => {
-            if (!blob) {
-              triggerDataUrlDownload(exportCanvas, filename);
-              return;
-            }
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 4000);
-            showToast('ফটো কার্ড ডাউনলোড শুরু হয়েছে');
-          }, 'image/png');
-        } else {
-          triggerDataUrlDownload(exportCanvas, filename);
+        let shareFile = null;
+        try {
+          shareFile = new File([blob], filename, { type: 'image/png' });
+        } catch (e) {
+          shareFile = null;
         }
-      });
+        lastExportFile = shareFile;
 
-      function triggerDataUrlDownload(cnv, filename) {
+        // On iPhone (Chrome CriOS & Safari), trigger native Share Sheet synchronously (keeps iOS user gesture)
+        // or fall back to the in-page long-press Save Image modal.
+        if (isIOSDevice()) {
+          if (shareFile && navigator.share && navigator.canShare && navigator.canShare({ files: [shareFile] })) {
+            navigator.share({
+              files: [shareFile],
+              title: 'এশিয়া পোস্ট — নববর্ষ ২০২৭ ফটো কার্ড'
+            }).then(() => {
+              showToast('ফটো কার্ড সেভ/শেয়ার সম্পন্ন হয়েছে');
+            }).catch((err) => {
+              if (!err || err.name !== 'AbortError') {
+                openSaveModal(dataUrl, filename);
+              }
+            });
+          } else {
+            openSaveModal(dataUrl, filename);
+          }
+          return;
+        }
+
+        // Standard direct download for Desktop & Android
+        const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = cnv.toDataURL('image/png');
+        a.href = url;
         a.download = filename;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
         showToast('ফটো কার্ড ডাউনলোড শুরু হয়েছে');
-      }
+      });
     })();
   </script>
 </body>
