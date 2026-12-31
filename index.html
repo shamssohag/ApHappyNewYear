@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>এশিয়া পোস্ট — নববর্ষ ২০২৭ ফটো কার্ড মেকার</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: 'LiShadhinata';
+      src: url('./assets/Li-Shadhinata-2.0-Unicode.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --crimson: #b51226;
+      --crimson-dark: #8c0c1c;
+      --crimson-soft: #fdf2f3;
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --text: #16181d;
+      --muted: #5c6370;
+      --border: #e4e7ec;
+      --radius: 16px;
+      --shadow: 0 8px 28px rgba(16, 24, 40, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    body {
+      font-family: 'Tiro Bangla', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--crimson);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: 'LiShadhinata', sans-serif;
+      font-size: clamp(15px, 3.8vw, 20px);
+      color: var(--text);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--crimson);
+      background: var(--crimson-soft);
+      border: 1px solid rgba(181, 18, 38, 0.16);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (min-width: 880px) {
+      .container {
+        padding: 28px 24px 40px;
+        grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+        gap: 28px;
+      }
+      .preview-column {
+        position: sticky;
+        top: 76px;
+      }
+    }
+
+    .card-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .card-panel {
+        padding: 20px;
+      }
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #1b1d24;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+      aspect-ratio: 819 / 1024;
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+    }
+
+    .canvas-stage.dragging {
+      cursor: grabbing;
+    }
+
+    #cardCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .gesture-hint {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .quick-bar {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #f8f9fb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--crimson-soft);
+      border-color: rgba(181, 18, 38, 0.3);
+      color: var(--crimson);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .slider-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .slider-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--crimson);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .section-title svg {
+      color: var(--crimson);
+      flex-shrink: 0;
+    }
+
+    .control-group {
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .control-group:last-of-type {
+      padding-bottom: 0;
+      margin-bottom: 18px;
+      border-bottom: none;
+    }
+
+    .upload-zone {
+      border: 1.5px dashed #cbd2dc;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      background: #fafbfc;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .upload-zone:hover,
+    .upload-zone.drag-over {
+      border-color: var(--crimson);
+      background: var(--crimson-soft);
+    }
+
+    .upload-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--crimson);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .upload-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .upload-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .photo-actions {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      min-width: 120px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #f3f4f6;
+      border-color: #cfd5df;
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .field-hint {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #d5dae2;
+      background: var(--surface);
+      color: var(--text);
+      font-family: 'LiShadhinata', -apple-system, BlinkMacSystemFont, "Noto Sans Bengali", sans-serif;
+      font-size: 18px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .text-input:focus {
+      border-color: var(--crimson);
+      box-shadow: 0 0 0 3px rgba(181, 18, 38, 0.12);
+    }
+
+    .inline-settings {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mini-box {
+      background: #f8f9fb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .color-row {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: #f8f9fb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .color-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input[type="color"] {
+      width: 32px;
+      height: 28px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+      padding: 2px;
+    }
+
+    .btn-link {
+      background: none;
+      border: none;
+      color: var(--crimson);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .btn-link:hover {
+      background: var(--crimson-soft);
+    }
+
+    .nudge-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nudge-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--crimson), var(--crimson-dark));
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 8px 20px rgba(181, 18, 38, 0.28);
+      transition: transform 0.12s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 10px 24px rgba(181, 18, 38, 0.36);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.985);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: #16181d;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 50;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">এশিয়া পোস্ট — নববর্ষ ২০২৭ ফটো কার্ড মেকার</div>
+          <span class="brand-sub">ইংরেজি নববর্ষ ২০২৭ — ডাইনামিক কার্ড</span>
+        </div>
+      </div>
+      <span class="badge">HD PNG</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Left / Top: Live Interactive Card Preview -->
+    <section class="preview-column card-panel">
+      <div class="canvas-stage" id="canvasStage" title="ছবি সরাতে ড্র্যাগ করুন এবং জুম করতে স্ক্রল বা পিঞ্চ করুন">
+        <canvas id="cardCanvas" width="819" height="1024"></canvas>
+      </div>
+
+      <div class="gesture-hint">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="5 9 2 12 5 15"></polyline>
+          <polyline points="9 5 12 2 15 5"></polyline>
+          <polyline points="15 19 12 22 9 19"></polyline>
+          <polyline points="19 9 22 12 19 15"></polyline>
+          <line x1="2" y1="12" x2="22" y2="12"></line>
+          <line x1="12" y1="2" x2="12" y2="22"></line>
+        </svg>
+        <span>ড্র্যাগ করে পজিশন • মাউস স্ক্রল বা দুই আঙুলে পিঞ্চ করে জুম • ডাবল-ট্যাপে রিসেট</span>
+      </div>
+
+      <div class="quick-bar">
+        <button type="button" class="icon-btn" id="zoomOutBtn" aria-label="জুম আউট" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <line x1="8" y1="11" x2="14" y2="11"></line>
+          </svg>
+        </button>
+
+        <div class="slider-wrap">
+          <div class="slider-meta">
+            <span>ছবির জুম</span>
+            <span id="zoomValue">100%</span>
+          </div>
+          <input type="range" id="zoomSlider" min="40" max="350" value="100" step="1" disabled />
+        </div>
+
+        <button type="button" class="icon-btn" id="zoomInBtn" aria-label="জুম ইন" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <line x1="11" y1="8" x2="11" y2="14"></line>
+            <line x1="8" y1="11" x2="14" y2="11"></line>
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="resetPhotoBtn" aria-label="পজিশন রিসেট" title="পজিশন ও জুম রিসেট" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Right / Bottom: Controls -->
+    <section class="card-panel">
+      <!-- Photo Upload -->
+      <div class="control-group">
+        <h2 class="section-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span>১. ছবি আপলোড করুন</span>
+        </h2>
+
+        <label class="upload-zone" id="uploadZone" for="photoInput">
+          <div class="upload-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+          </div>
+          <span class="upload-label" id="uploadLabel">এখানে ট্যাপ বা ক্লিক করে ছবি নির্বাচন করুন</span>
+          <span class="upload-sub">১০০০×১০০০ বা যেকোনো JPG/PNG ছবি সাপোর্ট করে</span>
+          <input type="file" id="photoInput" class="sr-only" accept="image/*" />
+        </label>
+
+        <div class="nudge-row">
+          <div class="nudge-group" aria-label="ছবির অবস্থান সরান">
+            <button type="button" class="icon-btn" id="moveLeftBtn" aria-label="বামে সরান" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <button type="button" class="icon-btn" id="moveRightBtn" aria-label="ডানে সরান" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+            <button type="button" class="icon-btn" id="moveUpBtn" aria-label="উপরে সরান" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+            </button>
+            <button type="button" class="icon-btn" id="moveDownBtn" aria-label="নিচে সরান" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+          </div>
+
+          <button type="button" class="btn-secondary" id="removePhotoBtn" style="flex:0 0 auto; min-width:auto; padding:8px 12px;" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            </svg>
+            <span>ছবি মুছুন</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Name & Designation -->
+      <div class="control-group">
+        <h2 class="section-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+          <span>২. নাম ও পদবি লিখুন</span>
+        </h2>
+
+        <div class="field">
+          <label class="field-label" for="nameInput">
+            <span>নাম</span>
+            <span class="field-hint">Li Shadhinata ফন্ট</span>
+          </label>
+          <input type="text" id="nameInput" class="text-input" value="এখানে নাম লিখুন" placeholder="এখানে নাম লিখুন" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="designationInput">
+            <span>পদবি / ডেজিগনেশন</span>
+            <span class="field-hint">সর্বোচ্চ ১ লাইন</span>
+          </label>
+          <input type="text" id="designationInput" class="text-input" value="এখানে ডেজিগনেশন লিখুন" placeholder="এখানে ডেজিগনেশন লিখুন" autocomplete="off" />
+        </div>
+
+        <div class="inline-settings">
+          <div class="mini-box">
+            <div class="slider-meta">
+              <span>নামের সাইজ</span>
+              <span id="nameSizeVal">35px</span>
+            </div>
+            <input type="range" id="nameSizeSlider" min="24" max="60" value="35" step="1" />
+          </div>
+          <div class="mini-box">
+            <div class="slider-meta">
+              <span>পদবির সাইজ</span>
+              <span id="desigSizeVal">25px</span>
+            </div>
+            <input type="range" id="desigSizeSlider" min="16" max="44" value="25" step="1" />
+          </div>
+        </div>
+
+        <div class="color-row">
+          <span style="font-size:13px; font-weight:600; color:var(--text);">টেক্সট কালার</span>
+          <div class="color-controls">
+            <input type="color" id="textColorInput" value="#ffffff" aria-label="টেক্সট কালার" />
+            <button type="button" class="btn-link" id="resetTextBtn">ডিফল্ট (সাদা)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Download -->
+      <button type="button" class="btn-primary" id="downloadBtn">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>ফটো কার্ড ডাউনলোড করুন (HD PNG)</span>
+      </button>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const CARD_W = 819;
+      const CARD_H = 1024;
+      const EXPORT_SCALE = 2; // 1638 x 2048 crisp output
+
+      // Exact fitted alpha ellipse from BG_alpha.png
+      const HOLE = {
+        cx: 266.5,
+        cy: 859.5,
+        rx: 122.5,
+        ry: 117.5
+      };
+
+      // Exact text coordinates measured from Main Sample.jpg
+      const TEXT_LAYOUT = {
+        x: 425,
+        nameY: 768,
+        desigY: 818,
+        maxWidth: 365
+      };
+
+      const BG_SRC = './assets/BG_alpha.png';
+
+      const canvas = document.getElementById('cardCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasStage = document.getElementById('canvasStage');
+
+      const photoInput = document.getElementById('photoInput');
+      const uploadZone = document.getElementById('uploadZone');
+      const uploadLabel = document.getElementById('uploadLabel');
+      const zoomSlider = document.getElementById('zoomSlider');
+      const zoomValue = document.getElementById('zoomValue');
+      const zoomInBtn = document.getElementById('zoomInBtn');
+      const zoomOutBtn = document.getElementById('zoomOutBtn');
+      const resetPhotoBtn = document.getElementById('resetPhotoBtn');
+      const removePhotoBtn = document.getElementById('removePhotoBtn');
+      const moveLeftBtn = document.getElementById('moveLeftBtn');
+      const moveRightBtn = document.getElementById('moveRightBtn');
+      const moveUpBtn = document.getElementById('moveUpBtn');
+      const moveDownBtn = document.getElementById('moveDownBtn');
+
+      const nameInput = document.getElementById('nameInput');
+      const designationInput = document.getElementById('designationInput');
+      const nameSizeSlider = document.getElementById('nameSizeSlider');
+      const desigSizeSlider = document.getElementById('desigSizeSlider');
+      const nameSizeVal = document.getElementById('nameSizeVal');
+      const desigSizeVal = document.getElementById('desigSizeVal');
+      const textColorInput = document.getElementById('textColorInput');
+      const resetTextBtn = document.getElementById('resetTextBtn');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const toastEl = document.getElementById('toast');
+
+      const state = {
+        bgImg: null,
+        bgLoaded: false,
+        userImg: null,
+        baseScale: 1,
+        zoom: 1,
+        offsetX: 0,
+        offsetY: 0,
+        name: nameInput.value,
+        designation: designationInput.value,
+        nameSize: 35,
+        desigSize: 25,
+        textColor: '#ffffff'
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+
+      // Load embedded alpha background
+      const bg = new Image();
+      bg.onload = function () {
+        state.bgImg = bg;
+        state.bgLoaded = true;
+        renderCard(ctx, 1);
+      };
+      bg.src = BG_SRC;
+
+      // Ensure LiShadhinata font renders as soon as ready
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          renderCard(ctx, 1);
+        });
+        document.fonts.load('41px "LiShadhinata"').then(() => {
+          renderCard(ctx, 1);
+        }).catch(() => {});
+      }
+
+      function setPhotoControlsEnabled(enabled) {
+        zoomSlider.disabled = !enabled;
+        zoomInBtn.disabled = !enabled;
+        zoomOutBtn.disabled = !enabled;
+        resetPhotoBtn.disabled = !enabled;
+        removePhotoBtn.disabled = !enabled;
+        moveLeftBtn.disabled = !enabled;
+        moveRightBtn.disabled = !enabled;
+        moveUpBtn.disabled = !enabled;
+        moveDownBtn.disabled = !enabled;
+      }
+
+      function fitUserImage(img) {
+        const targetW = HOLE.rx * 2 + 8;
+        const targetH = HOLE.ry * 2 + 8;
+        state.baseScale = Math.max(targetW / img.width, targetH / img.height);
+        state.zoom = 1;
+        state.offsetX = 0;
+        state.offsetY = 0;
+        syncZoomUI();
+      }
+
+      function syncZoomUI() {
+        const pct = Math.round(state.zoom * 100);
+        zoomSlider.value = String(Math.min(350, Math.max(40, pct)));
+        zoomValue.textContent = pct + '%';
+      }
+
+      function clampZoom(z) {
+        return Math.min(3.5, Math.max(0.4, z));
+      }
+
+      function drawAutoSizedText(targetCtx, text, x, y, baseSize, maxWidth, color) {
+        if (!text || !text.trim()) return;
+        let size = baseSize;
+        targetCtx.fillStyle = color;
+        targetCtx.textAlign = 'left';
+        targetCtx.textBaseline = 'top';
+        targetCtx.font = size + 'px "LiShadhinata", "Noto Sans Bengali", sans-serif';
+
+        const measured = targetCtx.measureText(text).width;
+        if (measured > maxWidth && measured > 0) {
+          size = Math.max(14, Math.floor(size * (maxWidth / measured)));
+          targetCtx.font = size + 'px "LiShadhinata", "Noto Sans Bengali", sans-serif';
+        }
+        targetCtx.fillText(text, x, y);
+      }
+
+      function renderCard(targetCtx, scale) {
+        targetCtx.save();
+        targetCtx.scale(scale, scale);
+        targetCtx.imageSmoothingEnabled = true;
+        targetCtx.imageSmoothingQuality = 'high';
+        targetCtx.clearRect(0, 0, CARD_W, CARD_H);
+
+        // 1. Fill circular photo area background (clean white if no photo yet)
+        targetCtx.save();
+        targetCtx.beginPath();
+        targetCtx.ellipse(HOLE.cx, HOLE.cy, HOLE.rx + 2, HOLE.ry + 2, 0, 0, Math.PI * 2);
+        targetCtx.clip();
+
+        targetCtx.fillStyle = '#ffffff';
+        targetCtx.fillRect(
+          HOLE.cx - HOLE.rx - 4,
+          HOLE.cy - HOLE.ry - 4,
+          (HOLE.rx + 4) * 2,
+          (HOLE.ry + 4) * 2
+        );
+
+        if (state.userImg) {
+          const drawScale = state.baseScale * state.zoom;
+          const dw = state.userImg.width * drawScale;
+          const dh = state.userImg.height * drawScale;
+          const dx = HOLE.cx - dw / 2 + state.offsetX;
+          const dy = HOLE.cy - dh / 2 + state.offsetY;
+          targetCtx.drawImage(state.userImg, dx, dy, dw, dh);
+        } else {
+          // Subtle placeholder silhouette inside the blank circle (only on preview, not exported if empty)
+          if (scale === 1) {
+            targetCtx.fillStyle = '#f1f3f5';
+            targetCtx.fillRect(HOLE.cx - HOLE.rx - 4, HOLE.cy - HOLE.ry - 4, (HOLE.rx + 4) * 2, (HOLE.ry + 4) * 2);
+            targetCtx.fillStyle = '#d0d5dd';
+            targetCtx.beginPath();
+            targetCtx.arc(HOLE.cx, HOLE.cy - 22, 34, 0, Math.PI * 2);
+            targetCtx.fill();
+            targetCtx.beginPath();
+            targetCtx.arc(HOLE.cx, HOLE.cy + 74, 66, Math.PI * 1.12, Math.PI * 1.88);
+            targetCtx.fill();
+          }
+        }
+        targetCtx.restore();
+
+        // 2. Draw BG_alpha.png on top (crisp red border masks the photo seamlessly)
+        if (state.bgLoaded && state.bgImg) {
+          targetCtx.drawImage(state.bgImg, 0, 0, CARD_W, CARD_H);
+        }
+
+        // 3. Draw Name and Designation in exact sample position
+        drawAutoSizedText(
+          targetCtx,
+          state.name,
+          TEXT_LAYOUT.x,
+          TEXT_LAYOUT.nameY,
+          state.nameSize,
+          TEXT_LAYOUT.maxWidth,
+          state.textColor
+        );
+        drawAutoSizedText(
+          targetCtx,
+          state.designation,
+          TEXT_LAYOUT.x,
+          TEXT_LAYOUT.desigY,
+          state.desigSize,
+          TEXT_LAYOUT.maxWidth,
+          state.textColor
+        );
+
+        targetCtx.restore();
+      }
+
+      // Handle image file loading
+      function handleFile(file) {
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('অনুগ্রহ করে একটি সঠিক ছবি (JPG/PNG) নির্বাচন করুন');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            state.userImg = img;
+            fitUserImage(img);
+            setPhotoControlsEnabled(true);
+            uploadLabel.textContent = 'ছবি পরিবর্তন করতে আবার ট্যাপ করুন';
+            renderCard(ctx, 1);
+            showToast('ছবি যুক্ত হয়েছে — ড্র্যাগ বা জুম করে সেট করুন');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      photoInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleFile(e.target.files[0]);
+        }
+      });
+
+      // Drag and drop file onto upload zone or canvas
+      [uploadZone, canvasStage].forEach((zone) => {
+        zone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          uploadZone.classList.add('drag-over');
+        });
+        zone.addEventListener('dragleave', () => {
+          uploadZone.classList.remove('drag-over');
+        });
+        zone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          uploadZone.classList.remove('drag-over');
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+            handleFile(e.dataTransfer.files[0]);
+          }
+        });
+      });
+
+      // Helper: convert client delta to canvas coordinate delta
+      function clientToCanvasScale() {
+        const rect = canvas.getBoundingClientRect();
+        return rect.width > 0 ? CARD_W / rect.width : 1;
+      }
+
+      // Pointer & Touch gestures (Drag + Pinch-to-Zoom + Double-tap)
+      let isMouseDragging = false;
+      let lastMouseX = 0;
+      let lastMouseY = 0;
+      let lastTapTime = 0;
+
+      canvasStage.addEventListener('mousedown', (e) => {
+        if (!state.userImg) return;
+        isMouseDragging = true;
+        lastMouseX = e.clientX;
+        lastMouseY = e.clientY;
+        canvasStage.classList.add('dragging');
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isMouseDragging || !state.userImg) return;
+        const s = clientToCanvasScale();
+        state.offsetX += (e.clientX - lastMouseX) * s;
+        state.offsetY += (e.clientY - lastMouseY) * s;
+        lastMouseX = e.clientX;
+        lastMouseY = e.clientY;
+        renderCard(ctx, 1);
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (isMouseDragging) {
+          isMouseDragging = false;
+          canvasStage.classList.remove('dragging');
+        }
+      });
+
+      // Mouse wheel zoom
+      canvasStage.addEventListener('wheel', (e) => {
+        if (!state.userImg) return;
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.07 : 0.93;
+        state.zoom = clampZoom(state.zoom * factor);
+        syncZoomUI();
+        renderCard(ctx, 1);
+      }, { passive: false });
+
+      // Double click to reset or toggle zoom
+      canvasStage.addEventListener('dblclick', () => {
+        if (!state.userImg) {
+          photoInput.click();
+          return;
+        }
+        fitUserImage(state.userImg);
+        renderCard(ctx, 1);
+        showToast('ছবির পজিশন রিসেট করা হয়েছে');
+      });
+
+      // Touch handling: 1-finger drag, 2-finger pinch zoom + pan, double-tap reset
+      let touchMode = null; // 'drag' | 'pinch'
+      let lastTouchX = 0;
+      let lastTouchY = 0;
+      let pinchStartDist = 0;
+      let pinchStartZoom = 1;
+      let pinchMidX = 0;
+      let pinchMidY = 0;
+
+      function getTouchDist(t1, t2) {
+        const dx = t1.clientX - t2.clientX;
+        const dy = t1.clientY - t2.clientY;
+        return Math.hypot(dx, dy);
+      }
+
+      canvasStage.addEventListener('touchstart', (e) => {
+        if (!state.userImg) {
+          if (e.touches.length === 1) {
+            const rect = canvas.getBoundingClientRect();
+            const scale = CARD_W / rect.width;
+            const cx = (e.touches[0].clientX - rect.left) * scale;
+            const cy = (e.touches[0].clientY - rect.top) * scale;
+            const norm = Math.pow((cx - HOLE.cx) / HOLE.rx, 2) + Math.pow((cy - HOLE.cy) / HOLE.ry, 2);
+            if (norm <= 1.15) {
+              photoInput.click();
+            }
+          }
+          return;
+        }
+
+        if (e.touches.length === 1) {
+          const now = Date.now();
+          if (now - lastTapTime < 280) {
+            e.preventDefault();
+            fitUserImage(state.userImg);
+            renderCard(ctx, 1);
+            showToast('ছবির পজিশন রিসেট করা হয়েছে');
+            lastTapTime = 0;
+            return;
+          }
+          lastTapTime = now;
+          touchMode = 'drag';
+          lastTouchX = e.touches[0].clientX;
+          lastTouchY = e.touches[0].clientY;
+        } else if (e.touches.length === 2) {
+          e.preventDefault();
+          touchMode = 'pinch';
+          pinchStartDist = getTouchDist(e.touches[0], e.touches[1]) || 1;
+          pinchStartZoom = state.zoom;
+          pinchMidX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+          pinchMidY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        }
+      }, { passive: false });
+
+      canvasStage.addEventListener('touchmove', (e) => {
+        if (!state.userImg) return;
+        e.preventDefault();
+        const s = clientToCanvasScale();
+
+        if (touchMode === 'drag' && e.touches.length === 1) {
+          const tx = e.touches[0].clientX;
+          const ty = e.touches[0].clientY;
+          state.offsetX += (tx - lastTouchX) * s;
+          state.offsetY += (ty - lastTouchY) * s;
+          lastTouchX = tx;
+          lastTouchY = ty;
+          renderCard(ctx, 1);
+        } else if (e.touches.length === 2) {
+          const dist = getTouchDist(e.touches[0], e.touches[1]);
+          const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+          const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+          if (touchMode !== 'pinch') {
+            touchMode = 'pinch';
+            pinchStartDist = dist || 1;
+            pinchStartZoom = state.zoom;
+          } else {
+            state.zoom = clampZoom(pinchStartZoom * (dist / pinchStartDist));
+            state.offsetX += (midX - pinchMidX) * s;
+            state.offsetY += (midY - pinchMidY) * s;
+            syncZoomUI();
+            renderCard(ctx, 1);
+          }
+          pinchMidX = midX;
+          pinchMidY = midY;
+        }
+      }, { passive: false });
+
+      canvasStage.addEventListener('touchend', (e) => {
+        if (e.touches.length === 1 && state.userImg) {
+          touchMode = 'drag';
+          lastTouchX = e.touches[0].clientX;
+          lastTouchY = e.touches[0].clientY;
+        } else if (e.touches.length === 0) {
+          touchMode = null;
+        }
+      });
+
+      // Click empty circle on desktop to open file picker
+      canvasStage.addEventListener('click', (e) => {
+        if (state.userImg) return;
+        const rect = canvas.getBoundingClientRect();
+        const scale = CARD_W / rect.width;
+        const cx = (e.clientX - rect.left) * scale;
+        const cy = (e.clientY - rect.top) * scale;
+        const norm = Math.pow((cx - HOLE.cx) / HOLE.rx, 2) + Math.pow((cy - HOLE.cy) / HOLE.ry, 2);
+        if (norm <= 1.15) {
+          photoInput.click();
+        }
+      });
+
+      // Zoom & nudge button controls
+      zoomSlider.addEventListener('input', () => {
+        state.zoom = Number(zoomSlider.value) / 100;
+        zoomValue.textContent = zoomSlider.value + '%';
+        renderCard(ctx, 1);
+      });
+
+      zoomInBtn.addEventListener('click', () => {
+        state.zoom = clampZoom(state.zoom + 0.1);
+        syncZoomUI();
+        renderCard(ctx, 1);
+      });
+
+      zoomOutBtn.addEventListener('click', () => {
+        state.zoom = clampZoom(state.zoom - 0.1);
+        syncZoomUI();
+        renderCard(ctx, 1);
+      });
+
+      resetPhotoBtn.addEventListener('click', () => {
+        if (!state.userImg) return;
+        fitUserImage(state.userImg);
+        renderCard(ctx, 1);
+        showToast('ছবির পজিশন ও জুম রিসেট হয়েছে');
+      });
+
+      removePhotoBtn.addEventListener('click', () => {
+        state.userImg = null;
+        photoInput.value = '';
+        setPhotoControlsEnabled(false);
+        uploadLabel.textContent = 'এখানে ট্যাপ বা ক্লিক করে ছবি নির্বাচন করুন';
+        zoomSlider.value = '100';
+        zoomValue.textContent = '100%';
+        renderCard(ctx, 1);
+        showToast('ছবি সরানো হয়েছে');
+      });
+
+      function nudge(dx, dy) {
+        if (!state.userImg) return;
+        state.offsetX += dx;
+        state.offsetY += dy;
+        renderCard(ctx, 1);
+      }
+
+      moveLeftBtn.addEventListener('click', () => nudge(-8, 0));
+      moveRightBtn.addEventListener('click', () => nudge(8, 0));
+      moveUpBtn.addEventListener('click', () => nudge(0, -8));
+      moveDownBtn.addEventListener('click', () => nudge(0, 8));
+
+      // Text inputs
+      nameInput.addEventListener('input', () => {
+        state.name = nameInput.value;
+        renderCard(ctx, 1);
+      });
+
+      designationInput.addEventListener('input', () => {
+        state.designation = designationInput.value;
+        renderCard(ctx, 1);
+      });
+
+      nameSizeSlider.addEventListener('input', () => {
+        state.nameSize = Number(nameSizeSlider.value);
+        nameSizeVal.textContent = state.nameSize + 'px';
+        renderCard(ctx, 1);
+      });
+
+      desigSizeSlider.addEventListener('input', () => {
+        state.desigSize = Number(desigSizeSlider.value);
+        desigSizeVal.textContent = state.desigSize + 'px';
+        renderCard(ctx, 1);
+      });
+
+      textColorInput.addEventListener('input', () => {
+        state.textColor = textColorInput.value;
+        renderCard(ctx, 1);
+      });
+
+      resetTextBtn.addEventListener('click', () => {
+        state.nameSize = 35;
+        state.desigSize = 25;
+        state.textColor = '#ffffff';
+        nameSizeSlider.value = '35';
+        desigSizeSlider.value = '25';
+        nameSizeVal.textContent = '35px';
+        desigSizeVal.textContent = '25px';
+        textColorInput.value = '#ffffff';
+        renderCard(ctx, 1);
+        showToast('টেক্সট স্টাইল ডিফল্ট করা হয়েছে');
+      });
+
+      // High-res PNG Download
+      downloadBtn.addEventListener('click', () => {
+        const exportCanvas = document.createElement('canvas');
+        exportCanvas.width = CARD_W * EXPORT_SCALE;
+        exportCanvas.height = CARD_H * EXPORT_SCALE;
+        const exportCtx = exportCanvas.getContext('2d');
+        renderCard(exportCtx, EXPORT_SCALE);
+
+        const safeName = (state.name || 'card').trim().replace(/[^\u0980-\u09FFa-zA-Z0-9_-]+/g, '_');
+        const filename = 'AsiaPost-2027-' + (safeName || 'card') + '.png';
+
+        if (exportCanvas.toBlob) {
+          exportCanvas.toBlob((blob) => {
+            if (!blob) {
+              triggerDataUrlDownload(exportCanvas, filename);
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            showToast('ফটো কার্ড ডাউনলোড শুরু হয়েছে');
+          }, 'image/png');
+        } else {
+          triggerDataUrlDownload(exportCanvas, filename);
+        }
+      });
+
+      function triggerDataUrlDownload(cnv, filename) {
+        const a = document.createElement('a');
+        a.href = cnv.toDataURL('image/png');
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('ফটো কার্ড ডাউনলোড শুরু হয়েছে');
+      }
+    })();
+  </script>
+</body>
+</html>
