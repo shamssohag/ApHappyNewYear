@@ -1437,11 +1437,10 @@
         }
       });
 
-      // Global Download Counter (starts at 155, synced via Abacus API + localStorage backup)
+      // Global Download Counter (starts at 155, synced via Vercel Serverless /api/count + Upstash Redis)
       const BASE_DOWNLOAD_COUNT = 155;
       const COUNTER_STORAGE_KEY = 'asiapost_2027_dl_count';
-      const ABACUS_GET_URL = 'https://abacus.jasoncameron.dev/get/asia-post.com/newyear2027';
-      const ABACUS_HIT_URL = 'https://abacus.jasoncameron.dev/hit/asia-post.com/newyear2027';
+      const COUNTER_API_URL = '/api/count';
       const downloadCountNumEl = document.getElementById('downloadCountNum');
       let currentDownloadCount = BASE_DOWNLOAD_COUNT;
 
@@ -1473,11 +1472,11 @@
           setDisplayedCount(BASE_DOWNLOAD_COUNT);
         }
 
-        fetch(ABACUS_GET_URL, { cache: 'no-store' })
+        fetch(COUNTER_API_URL, { cache: 'no-store' })
           .then((res) => (res.ok ? res.json() : null))
           .then((data) => {
-            if (data && typeof data.value === 'number' && data.value >= 0) {
-              setDisplayedCount(BASE_DOWNLOAD_COUNT + data.value);
+            if (data && data.synced && typeof data.count === 'number') {
+              setDisplayedCount(data.count);
             }
           })
           .catch(() => {});
@@ -1485,11 +1484,11 @@
 
       function incrementDownloadCounter() {
         setDisplayedCount(currentDownloadCount + 1);
-        fetch(ABACUS_HIT_URL, { cache: 'no-store' })
+        fetch(COUNTER_API_URL, { method: 'POST', cache: 'no-store' })
           .then((res) => (res.ok ? res.json() : null))
           .then((data) => {
-            if (data && typeof data.value === 'number' && data.value >= 0) {
-              setDisplayedCount(BASE_DOWNLOAD_COUNT + data.value);
+            if (data && data.synced && typeof data.count === 'number') {
+              setDisplayedCount(data.count);
             }
           })
           .catch(() => {});
