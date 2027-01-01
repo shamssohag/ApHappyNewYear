@@ -1437,10 +1437,11 @@
         }
       });
 
-      // Global Download Counter (starts at 155, synced via CounterAPI + localStorage backup)
+      // Global Download Counter (starts at 155, synced via Abacus API + localStorage backup)
       const BASE_DOWNLOAD_COUNT = 155;
       const COUNTER_STORAGE_KEY = 'asiapost_2027_dl_count';
-      const COUNTER_API_BASE = 'https://api.counterapi.dev/v1/asiapost-newyear-2027/downloads';
+      const ABACUS_GET_URL = 'https://abacus.jasoncameron.dev/get/asia-post.com/newyear2027';
+      const ABACUS_HIT_URL = 'https://abacus.jasoncameron.dev/hit/asia-post.com/newyear2027';
       const downloadCountNumEl = document.getElementById('downloadCountNum');
       let currentDownloadCount = BASE_DOWNLOAD_COUNT;
 
@@ -1472,11 +1473,11 @@
           setDisplayedCount(BASE_DOWNLOAD_COUNT);
         }
 
-        fetch(COUNTER_API_BASE)
+        fetch(ABACUS_GET_URL, { cache: 'no-store' })
           .then((res) => (res.ok ? res.json() : null))
           .then((data) => {
-            if (data && typeof data.count === 'number' && data.count >= 0) {
-              setDisplayedCount(BASE_DOWNLOAD_COUNT + data.count);
+            if (data && typeof data.value === 'number' && data.value >= 0) {
+              setDisplayedCount(BASE_DOWNLOAD_COUNT + data.value);
             }
           })
           .catch(() => {});
@@ -1484,11 +1485,11 @@
 
       function incrementDownloadCounter() {
         setDisplayedCount(currentDownloadCount + 1);
-        fetch(COUNTER_API_BASE + '/up')
+        fetch(ABACUS_HIT_URL, { cache: 'no-store' })
           .then((res) => (res.ok ? res.json() : null))
           .then((data) => {
-            if (data && typeof data.count === 'number' && data.count >= 0) {
-              setDisplayedCount(BASE_DOWNLOAD_COUNT + data.count);
+            if (data && typeof data.value === 'number' && data.value >= 0) {
+              setDisplayedCount(BASE_DOWNLOAD_COUNT + data.value);
             }
           })
           .catch(() => {});
