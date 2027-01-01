@@ -494,6 +494,31 @@
       transform: scale(0.985);
     }
 
+    .download-counter {
+      margin-top: 12px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: #f8f9fb;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .download-counter svg {
+      color: var(--crimson);
+      flex-shrink: 0;
+    }
+
+    .download-counter strong {
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
     .toast {
       position: fixed;
       left: 50%;
@@ -790,6 +815,16 @@
         </svg>
         <span>ফটো কার্ড ডাউনলোড করুন (HD PNG)</span>
       </button>
+
+      <div class="download-counter" aria-live="polite">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span>মোট ডাউনলোড: <strong id="downloadCountNum">১৫৫</strong> টি</span>
+      </div>
     </section>
   </main>
 
@@ -1402,7 +1437,67 @@
         }
       });
 
+      // Global Download Counter (starts at 155, synced via CounterAPI + localStorage backup)
+      const BASE_DOWNLOAD_COUNT = 155;
+      const COUNTER_STORAGE_KEY = 'asiapost_2027_dl_count';
+      const COUNTER_API_BASE = 'https://api.counterapi.dev/v1/asiapost-newyear-2027/downloads';
+      const downloadCountNumEl = document.getElementById('downloadCountNum');
+      let currentDownloadCount = BASE_DOWNLOAD_COUNT;
+
+      function toBanglaDigits(num) {
+        const bn = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+        return String(num).replace(/\d/g, (d) => bn[Number(d)]);
+      }
+
+      function setDisplayedCount(val) {
+        const safeVal = Math.max(BASE_DOWNLOAD_COUNT, Number(val) || BASE_DOWNLOAD_COUNT);
+        currentDownloadCount = safeVal;
+        if (downloadCountNumEl) {
+          downloadCountNumEl.textContent = toBanglaDigits(safeVal);
+        }
+        try {
+          localStorage.setItem(COUNTER_STORAGE_KEY, String(safeVal));
+        } catch (e) {}
+      }
+
+      function initDownloadCounter() {
+        try {
+          const saved = Number(localStorage.getItem(COUNTER_STORAGE_KEY));
+          if (saved && saved > BASE_DOWNLOAD_COUNT) {
+            setDisplayedCount(saved);
+          } else {
+            setDisplayedCount(BASE_DOWNLOAD_COUNT);
+          }
+        } catch (e) {
+          setDisplayedCount(BASE_DOWNLOAD_COUNT);
+        }
+
+        fetch(COUNTER_API_BASE)
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => {
+            if (data && typeof data.count === 'number' && data.count >= 0) {
+              setDisplayedCount(BASE_DOWNLOAD_COUNT + data.count);
+            }
+          })
+          .catch(() => {});
+      }
+
+      function incrementDownloadCounter() {
+        setDisplayedCount(currentDownloadCount + 1);
+        fetch(COUNTER_API_BASE + '/up')
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => {
+            if (data && typeof data.count === 'number' && data.count >= 0) {
+              setDisplayedCount(BASE_DOWNLOAD_COUNT + data.count);
+            }
+          })
+          .catch(() => {});
+      }
+
+      initDownloadCounter();
+
       downloadBtn.addEventListener('click', () => {
+        incrementDownloadCounter();
         const exportCanvas = document.createElement('canvas');
         exportCanvas.width = CARD_W * EXPORT_SCALE;
         exportCanvas.height = CARD_H * EXPORT_SCALE;

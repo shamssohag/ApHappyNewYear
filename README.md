@@ -10,5 +10,7 @@
 - `assets/BG.jpg` — মূল ব্লাঙ্ক ব্যাকগ্রাউন্ড
 - `assets/Main-Sample.jpg` — রেফারেন্স স্যাম্পল কার্ড
 
-## GitHub ও Vercel-এ ডিপ্লয়
-aphappynewyear.vercel.app
+## GitHub ও Vercel-এ ডিপ্লয় পদ্ধতি
+1. এই ফোল্ডারের সব ফাইল একটি GitHub রিপোজিটরিতে আপলোড (push) করুন।
+2. [Vercel](https://vercel.com)-এ লগইন করে **Add New Project** → রিপোজিটরিটি সিলেক্ট করুন।
+3. Framework Preset হিসেবে **Other** (Static) রেখে **Deploy** ক্লিক করুন।
